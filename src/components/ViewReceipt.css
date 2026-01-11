@@ -1,0 +1,232 @@
+.file-card {
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  padding: 1.5rem; /* ✅ Add this */
+  max-width: 700px; /* Optional: keep it readable */
+  margin: auto;
+  overflow: hidden;
+
+}
+
+.file-preview {
+  position: relative;
+  height: 12rem;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain ;
+  display: block;
+  cursor: zoom-in;
+  padding-bottom:10px
+}
+
+.preview-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preview-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  text-decoration: none;
+}
+
+.preview-pdf {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  text-decoration: none;
+}
+.file-icon {
+  width: 4rem;
+  height: 4rem;
+  color: #9ca3af;
+}
+
+.remove-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.25rem;
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.remove-btn:hover {
+  background-color: #dc2626;
+}
+
+.remove-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.file-info {
+  padding: 1rem;
+}
+
+.file-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.file-name {
+  font-weight: 500;
+  color: #111827;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 70%;
+}
+
+.file-size {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+.field-with-icon {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 1rem;
+  margin-bottom: 16px;
+
+}
+
+.field-icon {
+  margin-top: 6px;
+  width: 20px;
+  height: 20px;
+  color: #9ca3af;
+}
+
+.field-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.field-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #374151;
+}
+
+.field-group input,
+.field-group select {
+  padding: 8px 1px;
+  padding-left: 5px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 0.875rem;
+  width: 100%;
+}
+
+.field-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 16px;
+  margin-top: 24px;
+}
+
+.btn {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s ease;
+}
+
+.btn.cancel {
+  background: white;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.btn.cancel:hover {
+  background: #f9fafb;
+}
+
+.btn.submit {
+  background: #2563eb;
+  color: white;
+}
+
+.btn.submit:hover {
+  background: #1d4ed8;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 1rem;
+  padding: 2rem;
+  width: 400px;
+  max-width: 90%;
+}
+
+.linkContainer {
+  background-color: white;
+
+}
+
+.pdf-preview-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+
+
+/* Unsichtbare Overlay-Fläche über dem Embed */
+.pdf-overlay-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  text-decoration: none;
+  /* optional Cursor anzeigen */
+  cursor: pointer;
+}

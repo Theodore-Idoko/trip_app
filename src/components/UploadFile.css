@@ -1,0 +1,212 @@
+.upload-zone {
+  position: relative;
+  border: 2px dashed #f8e9ec;
+  border-radius: 16px;
+  padding: 2rem;
+  margin-left: 2rem;
+  margin-right: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  transform: scale(1);
+  background-color: white;
+}
+
+.upload-zone:hover {
+  border-color: #b81f40;
+  background-color: #f1d2d9;
+  transform: scale(1.05);
+
+}
+
+.upload-zone:hover .icon{
+  color:#2563eb;
+}
+
+.upload-zone.drag-over {
+  border-color: #e3a4b3;
+  background-color: #eff6ff;
+}
+
+.file-input {
+  display: none;
+}
+
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.icon-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  color: #9ca3af;
+}
+
+
+.drag-icon {
+  color: #3b82f6;
+}
+
+.upload-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+.upload-subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 4px;
+}.connection-status {
+   font-weight: bold;
+   margin-bottom: 10px;
+ }
+.connection-status.online {
+  color: green;
+}
+.connection-status.offline {
+  color: red;
+}
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.connection-status {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.online {
+  color: green;
+}
+
+.offline {
+  color: red;
+}
+.upload-button {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  align-items: center; /* Align to the left */
+}
+
+.softblue{
+  background-color: #e0e7ff; /* Soft blue */
+  color: #1e3a8a; /* Darker blue text */
+}
+
+/* "Datei auswählen" button */
+.buttonAuswahl {
+  background-color: #ece0c9; /* Soft yellow */
+  color: #1e3a8a; /* Darker blue text */
+  border: 1px solid #c7d2fe;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.buttonAuswahl:hover {
+  background-color: #e4d2b0;
+}
+
+/* "Hochladen" button */
+.upload-button button:last-child {
+  background-color: #d1fae5; /* Soft green */
+  color: #065f46; /* Darker green text */
+  border: 1px solid #a7f3d0;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.upload-button button:last-child:hover {
+  background-color: #a7f3d0;
+}
+
+.upload-button button:disabled {
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+}
+.upload-icon {
+  height: 3rem;
+  width: 3rem;
+  color: grey;
+  margin: 0 auto 1rem;
+  transition: color 0.2s ease;
+}
+
+.multi-upload-button:hover .upload-icon {
+  color: #059669;
+}
+
+.upload-subtitle {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+
+.upload-description {
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+.error {
+  position: relative;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  padding: 0.75rem 1rem;
+  margin-top: 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.3s ease-in-out;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close-error {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #b91c1c;
+  cursor: pointer;
+  margin-left: 1rem;
+}
+
+.close-error:hover {
+  color: #991b1b;
+}
+
+.dark-gray{
+  color:#333333
+}
+
+.beige{
+  color:#F5F1E6
+}
+
+.prime-red{
+  color: #C02F2F
+}

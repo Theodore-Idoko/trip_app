@@ -1,0 +1,99 @@
+.photo-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+}
+
+.photo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  color: white;
+}
+
+.photo-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.photo-close-btn {
+  padding: 0.5rem;
+  border-radius: 9999px;
+  transition: background-color 0.2s;
+  background: none;
+  border: none;
+  color: white;
+}
+
+.photo-close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.photo-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.photo-preview-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.photo-frame {
+  width: 100%;
+  max-width: 400px;
+}
+
+.photo-preview {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.photo-actions {
+  padding: 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.photo-action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+
+.photo-action-button.retake {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.photo-action-button.retake:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.photo-action-button.confirm {
+  background-color: #16a34a;
+}
+
+.photo-action-button.confirm:hover {
+  background-color: #15803d;
+}
+
+.photo-button-text {
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
