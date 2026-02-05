@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
+import ProtectedRoute from "./ProtectedRoute";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Reimbursement from "./pages/Reimbursement";
@@ -106,16 +106,33 @@ function ScrollUX() {
 
 function AppShell() {
     return (
-        <>
-            <ScrollUX />
-            <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/reimbursement" element={<Reimbursement />} />
-            </Routes>
-        </>
+      <>
+        <ScrollUX />
+        <Routes>
+          <Route path="/login" element={<Login />} />
+  
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <Index />
+              </ProtectedRoute>
+            }
+          />
+  
+          <Route
+            path="/reimbursement"
+            element={
+              <ProtectedRoute>
+                <Reimbursement />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </>
     );
-}
+  }
+  
 
 const App = () => (
     <QueryClientProvider client={queryClient}>

@@ -1,36 +1,38 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {Upload, FileText, Loader, Receipt} from 'lucide-react';
+import React, { useState, useEffect, useRef } from "react";
+import { FileText, Loader } from "lucide-react";
 import "./UploadFile.css";
+import { API_BASE } from "../apiBase";
+
 import {
   saveFileToIndexedDB,
   getAllCachedFiles,
   deleteCachedFile,
-  clearCachedFiles, // auto-clear on mount
-} from './cache/FileCache';
-import { isBackendOnline } from './cache/backendStatus';
+  clearCachedFiles,
+} from "./cache/FileCache";
 
-// Komponente zum Hochladen von Dateien mit Offline-Unterstützung
+import { isBackendOnline } from "./cache/backendStatus";
+import { getToken, authHeader, clearToken } from "../auth";
+
+// Komponente zum Hochladen von Dateien mit Offline-Unterstützung (Einzel-Belege)
 const UploadFileCache = ({ onExtracted, externalFile = null }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [extractedData, setExtractedData] = useState(null);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState(false);
 
-  // prevent overlapping auto-upload runs
   const runningRef = useRef(false);
 
-
+  // Cache beim Start leeren (wie du es wolltest)
   useEffect(() => {
     (async () => {
       try {
-        await clearCachedFiles('single');
-        // optional: log
-        const cached = await getAllCachedFiles('single');
-        if (cached.length === 0) console.log('Cache geleert beim Start.');
+        await clearCachedFiles("single");
+        const cached = await getAllCachedFiles("single");
+        if (cached.length === 0) console.log("Cache geleert beim Start.");
       } catch (e) {
-        console.warn('Cache konnte beim Start nicht geleert werden:', e);
+        console.warn("Cache konnte beim Start nicht geleert werden:", e);
       }
     })();
   }, []);
@@ -38,10 +40,14 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
   // Datei automatisch hochladen, wenn von außen übergeben (z.B. Foto)
   useEffect(() => {
     if (externalFile) {
-      console.log("UploadFileCache received externalFile:", externalFile.name || '(unnamed)');
+      console.log(
+        "UploadFileCache received externalFile:",
+        externalFile.name || "(unnamed)"
+      );
       setSelectedFile(externalFile);
       tryUpload(externalFile);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalFile]);
 
   // Online/Offline UI
@@ -49,11 +55,11 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
     };
   }, []);
 
@@ -76,6 +82,10 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
       try {
         if (!navigator.onLine) return;
 
+        // ✅ MUST be logged in to auto-upload
+        const token = getToken();
+        if (!token) return;
+
         const backendReachable = await isBackendOnline().catch(() => false);
         if (!backendReachable) {
           backoffMs = Math.min(backoffMs + 1000, MAX_BACKOFF_MS);
@@ -85,13 +95,12 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
 
         // Upload all cached files
         try {
-          const cachedFiles = await getAllCachedFiles('single');
+          const cachedFiles = await getAllCachedFiles("single");
           for (const file of cachedFiles) {
             console.log("Auto-uploading cached file:", file.name);
-            await handleAutoUpload(file); // calls tryUpload(file, true)
+            await handleAutoUpload(file);
           }
         } finally {
-          // Reset cadence after a successful contact
           backoffMs = MIN_BACKOFF_MS;
           resetInterval(backoffMs);
         }
@@ -100,15 +109,14 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
       }
     };
 
-    // Kick off immediately, then poll
     runOnce();
     resetInterval(backoffMs);
 
     const onOnline = () => runOnce();
-    window.addEventListener('online', onOnline);
+    window.addEventListener("online", onOnline);
 
     return () => {
-      window.removeEventListener('online', onOnline);
+      window.removeEventListener("online", onOnline);
       if (intervalId) clearInterval(intervalId);
     };
   }, []);
@@ -118,33 +126,43 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
     e.preventDefault();
     setIsDragOver(true);
   };
+
   const handleDragLeave = (e) => {
     e.preventDefault();
     setIsDragOver(false);
   };
+
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragOver(false);
     const file = e.dataTransfer.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setError('');
+      setError("");
     }
   };
+
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setError('');
+      setError("");
     }
   };
 
   // Manual upload
   const handleUpload = async () => {
     if (!selectedFile) {
-      setError('Bitte wählen Sie eine Datei aus.');
+      setError("Bitte wählen Sie eine Datei aus.");
       return;
     }
+
+    // ✅ hard stop if not logged in
+    if (!getToken()) {
+      setError("Nicht eingeloggt: Bitte zuerst anmelden.");
+      return;
+    }
+
     await tryUpload(selectedFile);
   };
 
@@ -156,14 +174,30 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
   // Core upload logic (fallback to caching if fails)
   const tryUpload = async (file, fromCache = false) => {
     setLoading(true);
+
+    const token = getToken();
+    if (!token) {
+      setLoading(false);
+      if (!fromCache) setError("Nicht eingeloggt: Bitte zuerst anmelden.");
+      return;
+    }
+
     const formData = new FormData();
-    formData.append('files', file); // Backend expects 'files'
+    formData.append("files", file); // Backend expects 'files'
 
     try {
-      const response = await fetch('http://localhost:8080/api/upload-invoice', {
-        method: 'POST',
+      const response = await fetch(`${API_BASE}/api/upload-invoice`, {
+        method: "POST",
+        headers: authHeader(), // ✅ Bearer token here
         body: formData,
       });
+
+      if (response.status === 401 || response.status === 403) {
+        clearToken();
+        throw new Error(
+          `Unauthorized (${response.status}) – bitte neu einloggen.`
+        );
+      }
 
       if (!response.ok) {
         throw new Error(`Upload failed: ${response.status}`);
@@ -173,107 +207,110 @@ const UploadFileCache = ({ onExtracted, externalFile = null }) => {
       const data = Array.isArray(raw) ? raw[0] : raw;
 
       const relevantData = {
-        supplier: data.supplier || '',
-        supplier_address: data.supplier_address || '',
-        date: data.date || '',
-        total: data.total || '',
-        mwst: data.mwst || '',
+        supplier: data.supplier || "",
+        supplier_address: data.supplier_address || "",
+        date: data.date || "",
+        total: data.total || "",
+        mwst: data.mwst || "",
       };
 
       setExtractedData(relevantData);
-      if (onExtracted) {
-        onExtracted({ extractedData: relevantData, file });
-      }
+      onExtracted?.({ extractedData: relevantData, file });
 
       setSelectedFile(null);
+      setError("");
 
       // If this came from cache, remove it now
       if (fromCache) {
-        await deleteCachedFile(file.name, 'single');
+        await deleteCachedFile(file.name, "single");
       }
     } catch (err) {
       console.error("Upload failed – saving to IndexedDB...", err);
 
       if (!fromCache) {
-        await saveFileToIndexedDB(file,'single');
+        await saveFileToIndexedDB(file, "single");
       }
 
-      setError(`Datei offline gespeichert: ${file.name}`);
+      setError(
+        fromCache
+          ? `Auto-Upload fehlgeschlagen: ${err.message}`
+          : `Datei offline gespeichert: ${file.name}`
+      );
     } finally {
       setLoading(false);
     }
 
     // Log current cache contents (optional)
-    const cached = await getAllCachedFiles('single');
-    console.log("Aktuelle Dateien im Cache:", cached.map(f => f.name));
+    const cached = await getAllCachedFiles("single");
+    console.log("Aktuelle Dateien im Cache:", cached.map((f) => f.name));
   };
 
   return (
-      <div
-          className={`upload-zone beige ${isDragOver ? 'drag-over' : ''}`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-      >
-
-
-        {/* UI für Upload */}
-        <div className="upload-content">
-          <div className="icon-wrapper">
-            {loading ? (
-                <Loader className="icon spinner"/>
-            ) : isDragOver ? (
-                <FileText className="icon drag-icon"/>
-            ) : null}
-          </div>
-
-
-          <div>
-            <h3 className="upload-subtitle">Einzel-Belege</h3>
-            <p className="upload-description">
-              Ziehen Sie Dateien hierher oder klicken Sie zum Durchsuchen
-            </p>
-          </div>
+    <div
+      className={`upload-zone beige ${isDragOver ? "drag-over" : ""}`}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <div className="upload-content">
+        <div className="icon-wrapper">
+          {loading ? (
+            <Loader className="icon spinner" />
+          ) : isDragOver ? (
+            <FileText className="icon drag-icon" />
+          ) : null}
         </div>
 
-        {/* Datei-Auswahl und Button */}
-        <input
-            type="file"
-            id="hiddenFileInput"
-            style={{display: 'none'}}
-            accept=".pdf,image/png,image/jpeg"
-            onChange={handleFileChange}
-        />
-        <div className='upload-button'>
-          <button
-              className="buttonAuswahl"
-              onClick={() => document.getElementById('hiddenFileInput').click()}
-              disabled={loading}
-          >
-            Datei auswählen
-          </button>
-          <button onClick={handleUpload} disabled={loading || !selectedFile}>
-            {loading ? 'Hochladen…' : 'Hochladen'}
-          </button>
+        <div>
+          <h3 className="upload-subtitle">Einzel-Belege</h3>
+          <p className="upload-description">
+            Ziehen Sie Dateien hierher oder klicken Sie zum Durchsuchen
+          </p>
         </div>
-
-        {/* Anzeigen des Dateinamens */}
-        {selectedFile && !isDragOver && <p style = {{color:"black"}}>{selectedFile.name}</p>}
-
-        {/* Fehlermeldungen anzeigen */}
-        {error && (
-            <div className="error">
-              <span>{error}</span>
-              <button className="close-error" onClick={() => setError('')}>
-                &times;
-              </button>
-            </div>
-        )}
       </div>
+
+      <input
+        type="file"
+        id="hiddenFileInput"
+        style={{ display: "none" }}
+        accept=".pdf,image/png,image/jpeg"
+        onChange={handleFileChange}
+      />
+
+      <div className="upload-button">
+        <button
+          className="buttonAuswahl"
+          onClick={() => document.getElementById("hiddenFileInput").click()}
+          disabled={loading}
+        >
+          Datei auswählen
+        </button>
+
+        <button onClick={handleUpload} disabled={loading || !selectedFile}>
+          {loading ? "Hochladen…" : "Hochladen"}
+        </button>
+      </div>
+
+      {selectedFile && !isDragOver && (
+        <p style={{ color: "black" }}>{selectedFile.name}</p>
+      )}
+
+      {error && (
+        <div className="error">
+          <span>{error}</span>
+          <button className="close-error" onClick={() => setError("")}>
+            &times;
+          </button>
+        </div>
+      )}
+    </div>
   );
 };
 
 export default UploadFileCache;
+
+
+
 
 
 

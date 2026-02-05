@@ -1,14 +1,15 @@
-// Prüft, ob das Spring Boot Backend unter /api/status erreichbar ist
+import { getToken } from "../../auth";
+import { API_BASE } from "../../apiBase";
 
-// Exportiert eine asynchrone Funktion, die true zurückgibt, wenn das Backend antwortet, andernfalls false
 export const isBackendOnline = async () => {
+  const token = getToken();
+
   try {
-      // Sende eine GET-Anfrage an den Status-Endpunkt des Backends
-      const response = await fetch("http://localhost:8080/api/status");
-      // Wenn der HTTP-Status 200-299 ist, gilt das Backend als online
-      return response.ok;
+    const response = await fetch(`${API_BASE}/api/status`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    return response.ok;
   } catch {
-      // Wenn ein Fehler auftritt (z.B. keine Verbindung), gilt das Backend als offline
-      return false;
+    return false;
   }
 };
